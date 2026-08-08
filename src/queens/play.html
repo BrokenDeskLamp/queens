@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Queens Puzzle</title>
 <meta property="og:title" content="Queens Puzzle">
-<meta property="og:description" content="Place one 👑 in each row, column, and coloured region. No two can touch!">
+<meta property="og:description" content="Place one queen in each row, column, and coloured region. No two can touch!">
 <style>
   :root {
     --bg: #0e0f11;
@@ -59,7 +59,7 @@
   .logo-mark {
     width: 28px; height: 28px; border-radius: 8px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 15px; line-height: 1;
+    color: #c7d2fe;
     background: linear-gradient(135deg, rgba(94, 106, 210, 0.4), rgba(94, 106, 210, 0.12));
     border: 1px solid rgba(94, 106, 210, 0.4);
     box-shadow: 0 0 16px rgba(94, 106, 210, 0.25);
@@ -103,18 +103,21 @@
   .cell:active { filter: brightness(0.88); transform: scale(0.96); }
 
   .cell.x-mark::after {
-    content: '✕'; color: rgba(255, 255, 255, 0.28);
-    font-size: 0.58em; font-weight: 400;
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='0.62' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E");
+    width: 0.62em; height: 0.62em;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
     pointer-events: none;
-    transition: color 0.12s ease;
+    transition: filter 0.12s ease;
   }
-  .cell.x-mark:hover::after { color: rgba(255, 255, 255, 0.5); }
+  .cell.x-mark:hover::after {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='0.82' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E");
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+  }
 
   .cell.queen {
-    color: #f5d060;
-    background-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.18) 65%, transparent 100%);
-    text-shadow: 0 0 14px rgba(245, 208, 96, 0.55), 0 1px 3px rgba(0, 0, 0, 0.55);
-    font-size: clamp(18px, 6vw, 42px);
+    /* LinkedIn-style crown emoji — rendered in colour by the platform */
+    font-size: clamp(20px, 7vw, 48px);
+    line-height: 1;
   }
 
   .cell.conflict {
@@ -211,7 +214,12 @@
 <div id="app">
   <header class="app-header">
     <div class="logo">
-      <div class="logo-mark">👑</div>
+      <div class="logo-mark">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 18.5h18"/>
+          <path d="M5.2 18.5 4 8.5l5.2 3.4L12 5l2.8 6.9L20 8.5l-1.2 10"/>
+        </svg>
+      </div>
       <span class="logo-text">Queens</span>
     </div>
     <div class="header-right">
@@ -232,17 +240,28 @@
 
   <div class="controls">
     <button id="undo-btn" class="btn" title="Undo last queen (⌘/Ctrl+Z)">
-      <span>↩ Undo</span><kbd>⌘Z</kbd>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 14 4 9l5-5"/>
+        <path d="M4 9h10.5a5.5 5.5 0 1 1 0 11H11"/>
+      </svg>
+      <span>Undo</span><kbd>⌘Z</kbd>
     </button>
     <button id="clear-btn" class="btn" title="Clear board">
-      <span>🗑 Clear</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 6h18"/>
+        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+        <path d="M10 11v6"/>
+        <path d="M14 11v6"/>
+      </svg>
+      <span>Clear</span>
     </button>
   </div>
 
   <div id="size-warning"></div>
 
   <div class="footer">
-    One <b>👑</b> per row, column and region — <b>no two may touch</b>.
+    One <b>queen</b> per row, column and region — <b>no two may touch</b>.
   </div>
 </div>
 
@@ -390,7 +409,7 @@ function render(board, game, conflicts) {
 
       const key = `${r},${c}`;
       if (qSet.has(key)) {
-        cell.textContent = '♛';
+        cell.textContent = '👑';
         cell.classList.add('queen');
         if (conflicts.has(key)) cell.classList.add('conflict');
       } else if (allX.has(key)) {
@@ -580,7 +599,7 @@ function update(board) {
   const msg = document.getElementById('message');
   msg.classList.remove('win');
   if (solved) {
-    msg.textContent = '🎉 Solved! Great work.';
+    msg.textContent = 'Solved! Great work.';
     msg.classList.add('win');
   } else if (conflicts.size > 0) {
     msg.textContent = conflictReason(board, game.queens);
