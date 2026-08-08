@@ -7,79 +7,243 @@
 <meta property="og:title" content="Queens Puzzle">
 <meta property="og:description" content="Place one 👑 in each row, column, and coloured region. No two can touch!">
 <style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #14161a;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #e8eaed;
+    --text-secondary: #9ba1a8;
+    --text-muted: #6e7681;
+    --accent: #5e6ad2;
+    --accent-hover: #737fe8;
+    --danger: #f2555a;
+    --success: #3ecf8e;
+  }
+
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { -webkit-tap-highlight-color: transparent; }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: #f5f5f5; color: #1a1a1a;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
     display: flex; justify-content: center; align-items: center;
-    min-height: 100dvh; padding: 16px;
+    min-height: 100dvh; padding: 24px 16px;
   }
+
+  /* Ambient top glow, Linear-style depth */
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 90% 45% at 50% -12%, rgba(94, 106, 210, 0.13), transparent 70%);
+  }
+
   #app {
-    display: flex; flex-direction: column; align-items: center;
-    gap: 20px; max-width: 520px; width: 100%;
+    position: relative;
+    display: flex; flex-direction: column; gap: 18px;
+    width: 100%; max-width: 560px;
+    animation: app-in 0.35s ease both;
   }
-  h1 { font-size: 1.5rem; font-weight: 700; user-select: none; }
+  @keyframes app-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ── Header ─────────────────────────────────────────────── */
+  .app-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; user-select: none; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; line-height: 1;
+    background: linear-gradient(135deg, rgba(94, 106, 210, 0.4), rgba(94, 106, 210, 0.12));
+    border: 1px solid rgba(94, 106, 210, 0.4);
+    box-shadow: 0 0 16px rgba(94, 106, 210, 0.25);
+  }
+  .logo-text { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .badge {
+    font-size: 12px; font-weight: 500; color: var(--text-secondary);
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface);
+  }
+
+  /* ── Board ──────────────────────────────────────────────── */
+  .board-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.18);
+    transition: box-shadow 0.4s ease, border-color 0.4s ease;
+  }
+  .board-card.win {
+    border-color: rgba(62, 207, 142, 0.3);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 40px rgba(62, 207, 142, 0.14);
+  }
   #board {
-    display: grid; gap: 3px;
+    display: grid; gap: 4px;
     width: 100%; aspect-ratio: 1;
-    background: #d0d0d0; border-radius: 10px;
-    padding: 3px;
     user-select: none; -webkit-user-select: none;
     touch-action: none;
   }
   .cell {
-    aspect-ratio: 1; border-radius: 7px;
+    aspect-ratio: 1; border-radius: 8px;
     display: flex; align-items: center; justify-content: center;
     font-size: clamp(16px, 5vw, 36px);
-    cursor: pointer; transition: background-color 0.15s, box-shadow 0.15s;
+    cursor: pointer;
     position: relative;
+    transition: filter 0.12s ease, transform 0.05s ease;
   }
-  .cell:active { filter: brightness(0.92); }
+  .cell:hover { filter: brightness(1.12); }
+  .cell:active { filter: brightness(0.88); transform: scale(0.96); }
+
   .cell.x-mark::after {
-    content: '✕'; color: rgba(0,0,0,0.22);
-    font-size: 0.60em; font-weight: 300;
+    content: '✕'; color: rgba(255, 255, 255, 0.28);
+    font-size: 0.58em; font-weight: 400;
     pointer-events: none;
+    transition: color 0.12s ease;
   }
-  .cell.queen { font-size: clamp(18px, 6vw, 42px); }
+  .cell.x-mark:hover::after { color: rgba(255, 255, 255, 0.5); }
+
+  .cell.queen {
+    color: #f5d060;
+    background-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.18) 65%, transparent 100%);
+    text-shadow: 0 0 14px rgba(245, 208, 96, 0.55), 0 1px 3px rgba(0, 0, 0, 0.55);
+    font-size: clamp(18px, 6vw, 42px);
+  }
+
   .cell.conflict {
-    box-shadow: inset 0 0 0 3px #e53e3e, 0 0 8px rgba(229,62,62,0.5);
-    animation: pulse 0.8s ease-in-out infinite alternate;
+    box-shadow: inset 0 0 0 2px rgba(242, 85, 90, 0.85), 0 0 10px rgba(242, 85, 90, 0.3);
+    animation: conflict-pulse 0.9s ease-in-out infinite alternate;
   }
-  @keyframes pulse {
-    from { box-shadow: inset 0 0 0 3px #e53e3e, 0 0 8px rgba(229,62,62,0.4); }
-    to   { box-shadow: inset 0 0 0 3px #e53e3e, 0 0 16px rgba(229,62,62,0.7); }
+  @keyframes conflict-pulse {
+    from { box-shadow: inset 0 0 0 2px rgba(242, 85, 90, 0.75), 0 0 6px rgba(242, 85, 90, 0.2); }
+    to   { box-shadow: inset 0 0 0 2px var(--danger), 0 0 16px rgba(242, 85, 90, 0.5); }
   }
+
+  /* ── Status row ─────────────────────────────────────────── */
+  .status-row {
+    display: flex; align-items: center; gap: 14px;
+    margin-top: 14px;
+  }
+  .status-label {
+    font-size: 13px; color: var(--text-secondary); font-weight: 500;
+    white-space: nowrap;
+  }
+  .status-label strong { color: var(--text); font-variant-numeric: tabular-nums; }
+  .progress {
+    flex: 1; height: 4px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08); overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: var(--accent);
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .status-flag {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+  .status-flag.danger { color: var(--danger); }
+  .status-flag.ok { color: var(--success); }
+
   #message {
-    font-size: 0.9rem; min-height: 1.4em; text-align: center;
-    color: #e53e3e; font-weight: 500;
+    font-size: 13px; min-height: 1.4em; text-align: center;
+    color: var(--danger); font-weight: 500;
+    transition: color 0.2s ease;
   }
-  #message.win { color: #2f855a; font-size: 1.1rem; font-weight: 700; }
-  #controls { display: flex; gap: 12px; }
-  #controls button {
-    padding: 10px 20px; border: none; border-radius: 8px;
-    background: #e2e8f0; color: #1a1a1a;
-    font-size: 0.95rem; font-weight: 600; cursor: pointer;
-    transition: background 0.15s;
+  #message.win { color: var(--success); font-weight: 600; }
+
+  /* ── Controls ───────────────────────────────────────────── */
+  .controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 7px;
+    border: 1px solid var(--border);
+    background: transparent; color: var(--text-secondary);
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease;
   }
-  #controls button:active { background: #cbd5e0; }
-  #controls button.primary { background: #2b6cb0; color: #fff; }
-  #controls button.primary:active { background: #2c5282; }
+  .btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .btn:active { background: rgba(255, 255, 255, 0.1); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn.primary {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+  .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+  .btn.primary:active { background: #4d59c7; }
+
+  kbd {
+    font-family: inherit; font-size: 11px; line-height: 1;
+    padding: 3px 5px; border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom-width: 2px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+  }
+
   #size-warning {
-    font-size: 0.85rem; color: #a0aec0; text-align: center;
+    font-size: 12px; color: var(--text-muted); text-align: center;
   }
+
+  /* ── Footer ─────────────────────────────────────────────── */
+  .footer {
+    text-align: center; font-size: 12px; color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .footer b { color: var(--text-secondary); font-weight: 500; }
 </style>
 </head>
 <body>
 <div id="app">
-  <h1>👑 Queens</h1>
-  <div id="board"></div>
-  <div id="message"></div>
-  <div id="controls">
-    <button id="undo-btn" title="Undo last queen">↩ Undo</button>
-    <button id="clear-btn" title="Clear board">🗑 Clear</button>
+  <header class="app-header">
+    <div class="logo">
+      <div class="logo-mark">👑</div>
+      <span class="logo-text">Queens</span>
+    </div>
+    <div class="header-right">
+      <span class="badge" id="size-badge"></span>
+    </div>
+  </header>
+
+  <div class="board-card" id="board-card">
+    <div id="board"></div>
+    <div class="status-row">
+      <span class="status-label"><strong id="queen-count">0</strong> / <span id="queen-total">0</span> queens</span>
+      <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+      <span class="status-flag" id="status-flag">Playing</span>
+    </div>
   </div>
+
+  <div id="message"></div>
+
+  <div class="controls">
+    <button id="undo-btn" class="btn" title="Undo last queen (⌘/Ctrl+Z)">
+      <span>↩ Undo</span><kbd>⌘Z</kbd>
+    </button>
+    <button id="clear-btn" class="btn" title="Clear board">
+      <span>🗑 Clear</span>
+    </button>
+  </div>
+
   <div id="size-warning"></div>
+
+  <div class="footer">
+    One <b>👑</b> per row, column and region — <b>no two may touch</b>.
+  </div>
 </div>
 
 <script>
@@ -133,11 +297,12 @@ function decodeBoard(hash) {
 }
 
 // ── Palette ─────────────────────────────────────────────────────────────
+// Muted, dark-theme region colours (Linear-style desaturation).
 function generatePalette(n) {
   const offsets = [0,137,45,280,90,320,180,230,15,260,60,300,120,340,75,200,30,150,210,350];
   return Array.from({length: n}, (_, i) => {
     const h = (offsets[i % offsets.length] + Math.floor(i / offsets.length) * 37) % 360;
-    return `hsl(${h}, 62%, 78%)`;
+    return `hsl(${h}, 45%, 44%)`;
   });
 }
 
@@ -389,17 +554,36 @@ function undoLast(board) {
 // ── Update cycle ────────────────────────────────────────────────────────
 function update(board) {
   const conflicts = findConflicts(board, game.queens);
+  const solved = game.queens.length === board.n && conflicts.size === 0;
   render(board, game, conflicts);
+
+  // Status row: progress bar + label
+  document.getElementById('queen-count').textContent = game.queens.length;
+  document.getElementById('queen-total').textContent = board.n;
+  document.getElementById('progress-fill').style.width =
+    `${(game.queens.length / board.n) * 100}%`;
+
+  const flag = document.getElementById('status-flag');
+  flag.className = 'status-flag';
+  if (solved) {
+    flag.textContent = 'Solved';
+    flag.classList.add('ok');
+  } else if (conflicts.size > 0) {
+    flag.textContent = 'Conflict';
+    flag.classList.add('danger');
+  } else {
+    flag.textContent = 'Playing';
+  }
+
+  document.getElementById('board-card').classList.toggle('win', solved);
 
   const msg = document.getElementById('message');
   msg.classList.remove('win');
-  if (game.queens.length === board.n && conflicts.size === 0) {
-    msg.textContent = '🎉 Solved! Well done!';
+  if (solved) {
+    msg.textContent = '🎉 Solved! Great work.';
     msg.classList.add('win');
   } else if (conflicts.size > 0) {
     msg.textContent = conflictReason(board, game.queens);
-  } else if (game.queens.length > 0) {
-    msg.textContent = `${game.queens.length}/${board.n} queens placed`;
   } else {
     msg.textContent = '';
   }
@@ -415,6 +599,8 @@ function init() {
       'Invalid puzzle link. The URL hash should contain encoded board data.';
     return;
   }
+
+  document.getElementById('size-badge').textContent = `${board.n}×${board.n}`;
 
   if (board.n > 10) {
     document.getElementById('size-warning').textContent =
@@ -435,6 +621,18 @@ function init() {
 
   document.getElementById('undo-btn').addEventListener('click', () => undoLast(board));
   document.getElementById('clear-btn').addEventListener('click', () => clearBoard(board));
+
+  // Keyboard: ⌘/Ctrl+Z to undo
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z')) {
+      e.preventDefault();
+      undoLast(board);
+    }
+  });
+
+  // Platform-aware shortcut hint in the Undo button
+  const undoKbd = document.querySelector('#undo-btn kbd');
+  if (!/Mac|iPhone|iPad/.test(navigator.platform)) undoKbd.textContent = 'Ctrl Z';
 
   update(board);
 }
