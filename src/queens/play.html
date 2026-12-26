@@ -44,9 +44,7 @@
     --region-line: #040506;
 
     /* Shape & rhythm */
-    --radius-control: 8px;
-    --radius-badge: 6px;
-    --topbar-h: 56px;
+    --radius-control: 0px;
     --board-max: 600px;
     --control-h: 36px;
   }
@@ -72,61 +70,6 @@
     flex-direction: column;
   }
 
-  /* ── Top bar ───────────────────────────────────────────── */
-  .topbar {
-    flex: none;
-    height: var(--topbar-h);
-    border-bottom: 1px solid var(--border);
-  }
-  .topbar-inner {
-    width: 100%;
-    max-width: 1120px;
-    height: 100%;
-    margin: 0 auto;
-    padding: 0 28px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .brand-mark {
-    display: block;
-    width: 19px;
-    height: 19px;
-    flex: none;
-    color: var(--crown);
-  }
-  .brand-name {
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1;
-    color: var(--text);
-  }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    height: 26px;
-    padding: 0 9px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-badge);
-    background: var(--surface);
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.01em;
-    line-height: 1;
-    white-space: nowrap;
-  }
-
   /* ── Stage ─────────────────────────────────────────────── */
   .stage {
     flex: 1;
@@ -134,10 +77,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 32px 24px 56px;
+    padding: 32px 24px;
   }
   .play {
-    width: min(100%, var(--board-max), max(280px, calc(100dvh - 280px)));
+    width: min(100%, var(--board-max), max(280px, calc(100dvh - 200px)));
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -310,16 +253,11 @@
   }
   #size-warning:empty { display: none; }
 
-  .app.invalid .play,
-  .app.invalid .badge { display: none; }
+  .app.invalid .play { display: none; }
   .app.invalid .stage { justify-content: flex-start; padding-top: 16vh; }
 
   @media (max-width: 520px) {
-    :root { --topbar-h: 54px; }
-    .topbar-inner { padding: 0 18px; }
-    .brand { gap: 8px; }
-    .brand-mark { width: 18px; height: 18px; }
-    .stage { padding: 24px 16px 72px; }
+    .stage { padding: 24px 16px; }
     .board-footer { margin-top: 16px; }
     .line-boundary, .line-outer { stroke-width: 2px; }
   }
@@ -331,19 +269,6 @@
 </head>
 <body>
 <div class="app">
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <svg class="brand-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M3.2 7.9 7.9 11.5 12 3.9l4.1 7.6 4.7-3.6-1.8 9H4.9l-1.7-9Z"/>
-          <rect x="5.2" y="18.3" width="13.6" height="2.5" rx="0.75"/>
-        </svg>
-        <span class="brand-name">Queens</span>
-      </div>
-      <span class="badge" id="size-badge"></span>
-    </div>
-  </header>
-
   <main class="stage">
     <div class="play">
       <div class="board-shell" id="board-shell">
@@ -506,7 +431,7 @@ function conflictReason(board, queens) {
 }
 
 // ── Marks ───────────────────────────────────────────────────────────────
-// One flat crown path, shared by the board and the header mark.
+// One flat crown path used for every queen on the board.
 const CROWN_SVG = `<svg class="queen-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.2 7.9 7.9 11.5 12 3.9l4.1 7.6 4.7-3.6-1.8 9H4.9l-1.7-9Z"/><rect x="5.2" y="18.3" width="13.6" height="2.5" rx="0.75"/></svg>`;
 
 // ── Board grid lines ────────────────────────────────────────────────────
@@ -764,8 +689,6 @@ function init() {
       'Invalid puzzle link. The URL hash should contain encoded board data.';
     return;
   }
-
-  document.getElementById('size-badge').textContent = `${board.n}×${board.n}`;
 
   if (board.n > 10) {
     document.getElementById('size-warning').textContent =
