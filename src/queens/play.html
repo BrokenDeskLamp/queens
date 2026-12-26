@@ -200,9 +200,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    width: var(--control-h);
     height: var(--control-h);
-    padding: 0 14px;
+    padding: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius-control);
     background: var(--surface);
@@ -218,8 +218,8 @@
   }
   .btn svg {
     display: block;
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     flex: none;
   }
   .btn:hover {
@@ -268,14 +268,13 @@
       <div class="board-footer">
         <div id="message" role="status" aria-live="polite"></div>
         <div class="controls">
-          <button type="button" id="undo-btn" class="btn" title="Undo last queen">
+          <button type="button" id="undo-btn" class="btn" title="Undo last queen" aria-label="Undo last queen">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 14 4 9l5-5"/>
               <path d="M4 9h10.5a5.5 5.5 0 1 1 0 11H11"/>
             </svg>
-            <span>Undo</span>
           </button>
-          <button type="button" id="clear-btn" class="btn" title="Clear board">
+          <button type="button" id="clear-btn" class="btn" title="Clear board" aria-label="Clear board">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 6h18"/>
               <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -283,7 +282,6 @@
               <path d="M10 11v6"/>
               <path d="M14 11v6"/>
             </svg>
-            <span>Clear</span>
           </button>
         </div>
         <div id="size-warning"></div>
