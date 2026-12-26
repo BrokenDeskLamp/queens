@@ -179,11 +179,6 @@
     align-items: center;
   }
   #message {
-    min-height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
     color: var(--danger);
     font-size: 13px;
     font-weight: 500;
@@ -191,18 +186,9 @@
     line-height: 20px;
     text-align: center;
   }
-  #message:not(:empty)::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    flex: none;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  #message.win { color: var(--success); }
+  #message:empty { display: none; }
 
   .controls {
-    margin-top: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -253,7 +239,10 @@
   }
   #size-warning:empty { display: none; }
 
-  .app.invalid .play { display: none; }
+  .app.invalid .board-shell,
+  .app.invalid .controls,
+  .app.invalid #size-warning { display: none; }
+  .app.invalid .board-footer { margin-top: 0; }
   .app.invalid .stage { justify-content: flex-start; padding-top: 16vh; }
 
   @media (max-width: 520px) {
@@ -664,18 +653,8 @@ function update(board) {
   const solved = game.queens.length === board.n && conflicts.size === 0;
   render(board, game, conflicts);
 
+  // Solved and conflict states are shown only through the board outlines.
   document.getElementById('board-shell').classList.toggle('win', solved);
-
-  const msg = document.getElementById('message');
-  msg.classList.remove('win');
-  if (solved) {
-    msg.textContent = 'Solved — well played.';
-    msg.classList.add('win');
-  } else if (conflicts.size > 0) {
-    msg.textContent = conflictReason(board, game.queens);
-  } else {
-    msg.textContent = '';
-  }
 }
 
 // ── Init ────────────────────────────────────────────────────────────────
