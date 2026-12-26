@@ -8,17 +8,19 @@
 <meta property="og:description" content="Place one queen in each row, column, and coloured region. No two can touch!">
 <style>
   :root {
-    --bg: #0e0f11;
-    --surface: #14161a;
-    --border: rgba(255, 255, 255, 0.09);
-    --border-strong: rgba(255, 255, 255, 0.16);
-    --text: #e8eaed;
-    --text-secondary: #9ba1a8;
-    --text-muted: #6e7681;
-    --accent: #5e6ad2;
-    --accent-hover: #737fe8;
-    --danger: #f2555a;
-    --success: #3ecf8e;
+    --bg: #09090b;
+    --surface: #0e1014;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --text: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --accent: #7c7cf5;
+    --crown: #f8fafc;
+    --danger: #f97066;
+    --success: #4ade80;
+    --region-line: #09090b;
+    --cell-line: rgba(9, 9, 11, 0.36);
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -30,224 +32,211 @@
     color: var(--text);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    display: flex; justify-content: center; align-items: center;
-    min-height: 100dvh; padding: 24px 16px;
-  }
-
-  /* Ambient top glow, Linear-style depth */
-  body::before {
-    content: ''; position: fixed; inset: 0; pointer-events: none;
-    background: radial-gradient(ellipse 90% 45% at 50% -12%, rgba(94, 106, 210, 0.13), transparent 70%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100dvh;
+    padding: 32px 16px;
   }
 
   #app {
-    position: relative;
-    display: flex; flex-direction: column; gap: 18px;
-    width: 100%; max-width: 560px;
-    animation: app-in 0.35s ease both;
-  }
-  @keyframes app-in {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: none; }
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 480px;
   }
 
   /* ── Header ─────────────────────────────────────────────── */
   .app-header {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 2px;
   }
-  .logo { display: flex; align-items: center; gap: 10px; user-select: none; }
-  .logo-mark {
-    width: 28px; height: 28px; border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    color: #c7d2fe;
-    background: linear-gradient(135deg, rgba(94, 106, 210, 0.4), rgba(94, 106, 210, 0.12));
-    border: 1px solid rgba(94, 106, 210, 0.4);
-    box-shadow: 0 0 16px rgba(94, 106, 210, 0.25);
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    user-select: none;
   }
-  .logo-text { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-  .header-right { display: flex; align-items: center; gap: 8px; }
+  .brand-icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+    color: var(--crown);
+    flex: none;
+  }
   .badge {
-    font-size: 12px; font-weight: 500; color: var(--text-secondary);
-    padding: 4px 10px; border-radius: 999px;
-    border: 1px solid var(--border); background: var(--surface);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--text-secondary);
+    padding: 5px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.02);
+    font-variant-numeric: tabular-nums;
   }
 
   /* ── Board ──────────────────────────────────────────────── */
   .board-card {
-    background: var(--surface);
+    background: var(--region-line);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.18);
-    transition: box-shadow 0.4s ease, border-color 0.4s ease;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.24);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
   }
   .board-card.win {
-    border-color: rgba(62, 207, 142, 0.3);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 40px rgba(62, 207, 142, 0.14);
+    border-color: rgba(74, 222, 128, 0.35);
+    box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.08), 0 16px 40px rgba(0, 0, 0, 0.24);
   }
   #board {
-    display: grid; gap: 4px;
-    width: 100%; aspect-ratio: 1;
-    user-select: none; -webkit-user-select: none;
+    display: grid;
+    width: 100%;
+    aspect-ratio: 1;
+    gap: 0;
+    background: var(--region-line);
+    user-select: none;
+    -webkit-user-select: none;
     touch-action: none;
   }
   .cell {
-    aspect-ratio: 1; border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: clamp(16px, 5vw, 36px);
-    cursor: pointer;
     position: relative;
-    transition: filter 0.12s ease, transform 0.05s ease;
-  }
-  .cell:hover { filter: brightness(1.12); }
-  .cell:active { filter: brightness(0.88); transform: scale(0.96); }
-
-  .cell.x-mark::after {
-    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='0.62' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E");
-    width: 0.62em; height: 0.62em;
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
-    pointer-events: none;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0;
+    cursor: pointer;
     transition: filter 0.12s ease;
   }
-  .cell.x-mark:hover::after {
-    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='0.82' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E");
-    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+  .cell:hover { filter: brightness(1.08); }
+  .cell:active { filter: brightness(0.94); }
+
+  .cell.x-mark::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28%;
+    height: 28%;
+    transform: translate(-50%, -50%);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5l14 14M19 5L5 19' fill='none' stroke='%23ffffff' stroke-opacity='.62' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    pointer-events: none;
   }
 
-  .cell.queen {
-    /* LinkedIn-style crown emoji — rendered in colour by the platform */
-    font-size: clamp(20px, 7vw, 48px);
-    line-height: 1;
+  .crown {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: 45%;
+    height: 45%;
+    transform: translate(-50%, -50%);
+    color: var(--crown);
+    pointer-events: none;
   }
 
   .cell.conflict {
-    box-shadow: inset 0 0 0 2px rgba(242, 85, 90, 0.85), 0 0 10px rgba(242, 85, 90, 0.3);
-    animation: conflict-pulse 0.9s ease-in-out infinite alternate;
-  }
-  @keyframes conflict-pulse {
-    from { box-shadow: inset 0 0 0 2px rgba(242, 85, 90, 0.75), 0 0 6px rgba(242, 85, 90, 0.2); }
-    to   { box-shadow: inset 0 0 0 2px var(--danger), 0 0 16px rgba(242, 85, 90, 0.5); }
+    box-shadow: inset 0 0 0 2px var(--danger) !important;
+    z-index: 2;
   }
 
-  /* ── Status row ─────────────────────────────────────────── */
-  .status-row {
-    display: flex; align-items: center; gap: 14px;
-    margin-top: 14px;
-  }
-  .status-label {
-    font-size: 13px; color: var(--text-secondary); font-weight: 500;
-    white-space: nowrap;
-  }
-  .status-label strong { color: var(--text); font-variant-numeric: tabular-nums; }
-  .progress {
-    flex: 1; height: 4px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08); overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%; width: 0%; border-radius: 999px;
-    background: var(--accent);
-    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .status-flag {
-    font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
-    color: var(--text-muted);
-    white-space: nowrap;
-    transition: color 0.2s ease;
-  }
-  .status-flag.danger { color: var(--danger); }
-  .status-flag.ok { color: var(--success); }
-
+  /* ── Status & controls ──────────────────────────────────── */
   #message {
-    font-size: 13px; min-height: 1.4em; text-align: center;
-    color: var(--danger); font-weight: 500;
-    transition: color 0.2s ease;
+    min-height: 18px;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    font-weight: 500;
+    color: var(--danger);
   }
-  #message.win { color: var(--success); font-weight: 600; }
+  #message.win { color: var(--success); }
 
-  /* ── Controls ───────────────────────────────────────────── */
-  .controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
   .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 7px 12px; border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 6px;
     border: 1px solid var(--border);
-    background: transparent; color: var(--text-secondary);
-    font-family: inherit; font-size: 13px; font-weight: 500;
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
     cursor: pointer;
-    transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
   }
   .btn:hover {
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.05);
     border-color: var(--border-strong);
     color: var(--text);
   }
-  .btn:active { background: rgba(255, 255, 255, 0.1); }
+  .btn:active { background: rgba(255, 255, 255, 0.08); }
   .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .btn.primary {
-    background: var(--accent); border-color: var(--accent); color: #fff;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  }
-  .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
-  .btn.primary:active { background: #4d59c7; }
-
-  kbd {
-    font-family: inherit; font-size: 11px; line-height: 1;
-    padding: 3px 5px; border-radius: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-bottom-width: 2px;
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--text-muted);
-  }
+  .btn svg { width: 14px; height: 14px; flex: none; }
 
   #size-warning {
-    font-size: 12px; color: var(--text-muted); text-align: center;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-muted);
+    text-align: center;
   }
+  #size-warning:empty { display: none; }
 
-  /* ── Footer ─────────────────────────────────────────────── */
-  .footer {
-    text-align: center; font-size: 12px; color: var(--text-muted);
-    line-height: 1.5;
-  }
-  .footer b { color: var(--text-secondary); font-weight: 500; }
+  #app.invalid .board-card,
+  #app.invalid .controls,
+  #app.invalid .badge { display: none; }
 </style>
 </head>
 <body>
 <div id="app">
   <header class="app-header">
-    <div class="logo">
-      <div class="logo-mark">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 18.5h18"/>
-          <path d="M5.2 18.5 4 8.5l5.2 3.4L12 5l2.8 6.9L20 8.5l-1.2 10"/>
-        </svg>
-      </div>
-      <span class="logo-text">Queens</span>
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M2.7 6.3 7.7 11 12 3.6 16.3 11l5-4.7-1.4 11.6H4.1L2.7 6.3Z" fill="currentColor"/>
+        <rect x="4.6" y="18.5" width="14.8" height="2" rx="1" fill="currentColor"/>
+        <circle cx="2.7" cy="5.2" r="1.2" fill="currentColor"/>
+        <circle cx="12" cy="2.6" r="1.2" fill="currentColor"/>
+        <circle cx="21.3" cy="5.2" r="1.2" fill="currentColor"/>
+      </svg>
+      <span>Queens</span>
     </div>
-    <div class="header-right">
-      <span class="badge" id="size-badge"></span>
-    </div>
+    <span class="badge" id="size-badge"></span>
   </header>
 
   <div class="board-card" id="board-card">
     <div id="board"></div>
-    <div class="status-row">
-      <span class="status-label"><strong id="queen-count">0</strong> / <span id="queen-total">0</span> queens</span>
-      <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
-      <span class="status-flag" id="status-flag">Playing</span>
-    </div>
   </div>
 
   <div id="message"></div>
 
   <div class="controls">
-    <button id="undo-btn" class="btn" title="Undo last queen (⌘/Ctrl+Z)">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button id="undo-btn" class="btn" type="button" title="Undo last queen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M9 14 4 9l5-5"/>
         <path d="M4 9h10.5a5.5 5.5 0 1 1 0 11H11"/>
       </svg>
-      <span>Undo</span><kbd>⌘Z</kbd>
+      <span>Undo</span>
     </button>
-    <button id="clear-btn" class="btn" title="Clear board">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button id="clear-btn" class="btn" type="button" title="Clear board">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 6h18"/>
         <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
@@ -259,10 +248,6 @@
   </div>
 
   <div id="size-warning"></div>
-
-  <div class="footer">
-    One <b>queen</b> per row, column and region — <b>no two may touch</b>.
-  </div>
 </div>
 
 <script>
@@ -316,14 +301,38 @@ function decodeBoard(hash) {
 }
 
 // ── Palette ─────────────────────────────────────────────────────────────
-// Muted, dark-theme region colours (Linear-style desaturation).
+// Muted, dark-theme region colours with a neutral first eight for N ≤ 8.
+const BASE_PALETTE = [
+  '#6f5ce8', // indigo
+  '#3f8ae0', // blue
+  '#2f9d8f', // teal
+  '#5f9f5f', // green
+  '#c28f3d', // amber
+  '#d1664c', // coral
+  '#b95b8e', // rose
+  '#6c7a8d', // slate
+];
+const EXTRA_HUES = [262, 198, 150, 78, 24, 344, 286, 174, 110, 48, 232, 318];
+
 function generatePalette(n) {
-  const offsets = [0,137,45,280,90,320,180,230,15,260,60,300,120,340,75,200,30,150,210,350];
   return Array.from({length: n}, (_, i) => {
-    const h = (offsets[i % offsets.length] + Math.floor(i / offsets.length) * 37) % 360;
-    return `hsl(${h}, 45%, 44%)`;
+    if (i < BASE_PALETTE.length) return BASE_PALETTE[i];
+    const k = i - BASE_PALETTE.length;
+    const h = EXTRA_HUES[k % EXTRA_HUES.length];
+    const l = 46 + (Math.floor(k / EXTRA_HUES.length) * 8);
+    return `hsl(${h}, 42%, ${l % 62}%)`;
   });
 }
+
+// ── Flat crown icon ─────────────────────────────────────────────────────
+const CROWN_SVG = `
+<svg class="crown" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M2.7 6.3 7.7 11 12 3.6 16.3 11l5-4.7-1.4 11.6H4.1L2.7 6.3Z" fill="currentColor"/>
+  <rect x="4.6" y="18.5" width="14.8" height="2" rx="1" fill="currentColor"/>
+  <circle cx="2.7" cy="5.2" r="1.2" fill="currentColor"/>
+  <circle cx="12" cy="2.6" r="1.2" fill="currentColor"/>
+  <circle cx="21.3" cy="5.2" r="1.2" fill="currentColor"/>
+</svg>`;
 
 // ── Auto-X computation ──────────────────────────────────────────────────
 function computeAutoX(board, queens) {
@@ -402,14 +411,24 @@ function render(board, game, conflicts) {
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) {
       const cell = document.createElement('div');
+      const region = board.regions[r][c];
       cell.className = 'cell';
-      cell.style.backgroundColor = palette[board.regions[r][c]];
+      cell.style.backgroundColor = palette[region];
       cell.dataset.row = r;
       cell.dataset.col = c;
 
+      // Crisp square grid: thin inner cell lines, heavier region boundaries.
+      const edges = [];
+      if (r === 0 || board.regions[r - 1][c] !== region) edges.push('inset 0 2px 0 0 var(--region-line)');
+      if (c === n - 1 || board.regions[r][c + 1] !== region) edges.push('inset -2px 0 0 0 var(--region-line)');
+      if (r === n - 1 || board.regions[r + 1][c] !== region) edges.push('inset 0 -2px 0 0 var(--region-line)');
+      if (c === 0 || board.regions[r][c - 1] !== region) edges.push('inset 2px 0 0 0 var(--region-line)');
+      edges.push('inset -1px 0 0 0 var(--cell-line)', 'inset 0 -1px 0 0 var(--cell-line)');
+      cell.style.boxShadow = edges.join(', ');
+
       const key = `${r},${c}`;
       if (qSet.has(key)) {
-        cell.textContent = '👑';
+        cell.innerHTML = CROWN_SVG;
         cell.classList.add('queen');
         if (conflicts.has(key)) cell.classList.add('conflict');
       } else if (allX.has(key)) {
@@ -576,31 +595,12 @@ function update(board) {
   const solved = game.queens.length === board.n && conflicts.size === 0;
   render(board, game, conflicts);
 
-  // Status row: progress bar + label
-  document.getElementById('queen-count').textContent = game.queens.length;
-  document.getElementById('queen-total').textContent = board.n;
-  document.getElementById('progress-fill').style.width =
-    `${(game.queens.length / board.n) * 100}%`;
-
-  const flag = document.getElementById('status-flag');
-  flag.className = 'status-flag';
-  if (solved) {
-    flag.textContent = 'Solved';
-    flag.classList.add('ok');
-  } else if (conflicts.size > 0) {
-    flag.textContent = 'Conflict';
-    flag.classList.add('danger');
-  } else {
-    flag.textContent = 'Playing';
-  }
-
   document.getElementById('board-card').classList.toggle('win', solved);
 
   const msg = document.getElementById('message');
-  msg.classList.remove('win');
+  msg.classList.toggle('win', solved);
   if (solved) {
-    msg.textContent = 'Solved! Great work.';
-    msg.classList.add('win');
+    msg.textContent = 'Solved';
   } else if (conflicts.size > 0) {
     msg.textContent = conflictReason(board, game.queens);
   } else {
@@ -614,6 +614,7 @@ function init() {
   const board = decodeBoard(hash);
 
   if (!board) {
+    document.getElementById('app').classList.add('invalid');
     document.getElementById('message').textContent =
       'Invalid puzzle link. The URL hash should contain encoded board data.';
     return;
@@ -648,10 +649,6 @@ function init() {
       undoLast(board);
     }
   });
-
-  // Platform-aware shortcut hint in the Undo button
-  const undoKbd = document.querySelector('#undo-btn kbd');
-  if (!/Mac|iPhone|iPad/.test(navigator.platform)) undoKbd.textContent = 'Ctrl Z';
 
   update(board);
 }
